@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="An interactive analysis of Chicago 311 service request resolution times." />
+    <title>CivicDelay | Chicago 311 Resolution Analysis</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="identity">
+        <span class="mark" aria-hidden="true">CD</span>
+        <div><h1>CivicDelay</h1><p>Chicago 311 resolution intelligence</p></div>
+      </div>
+      <div class="header-actions">
+        <span class="source-badge demo" id="source-badge">Loading data</span>
+        <button id="reload" type="button">Refresh live data</button>
+      </div>
+    </header>
+
+    <nav class="subnav" aria-label="Dashboard sections">
+      <a href="#overview">Overview</a><a href="#geography">Geography</a><a href="#model">Model</a><a href="#records">Records</a>
+      <span>Open analysis · no backend</span>
+    </nav>
+
+    <main>
+      <section class="intro" id="overview">
+        <div>
+          <p class="eyebrow">Public-service data science</p>
+          <h2>Where does a service request wait the longest?</h2>
+          <p class="lede">CivicDelay measures Chicago 311 resolution times and trains an explainable ridge-regression model to estimate delays from request type and timing.</p>
+        </div>
+        <div class="method-note"><strong>Research question</strong><p>How much of a request's resolution time can be explained by when it arrives and what service it needs?</p></div>
+      </section>
+
+      <section class="kpis" aria-label="Key metrics">
+        <article><span>Closed requests</span><strong id="request-count">--</strong><small>analyzed records</small></article>
+        <article><span>Median resolution</span><strong id="median-hours">--</strong><small>hours</small></article>
+        <article><span>90th percentile</span><strong id="p90-hours">--</strong><small>hours</small></article>
+        <article class="accent"><span>Model MAE</span><strong id="model-mae">--</strong><small>hours on held-out data</small></article>
+      </section>
+
+      <section class="dashboard-grid" id="geography">
+        <article class="panel map-panel">
+          <div class="panel-head"><div><span class="eyebrow">Spatial pattern</span><h3>Resolution time by location</h3></div><div class="legend"><span>Fast</span><i></i><span>Slow</span></div></div>
+          <div class="canvas-wrap map-wrap"><canvas id="map" aria-label="Scatter map of Chicago service requests"></canvas><div class="tooltip hidden" id="map-tooltip"></div></div>
+          <p class="caption">Each point is one closed request. Color represents hours from creation to closure. Location is approximate and used only at city scale.</p>
+        </article>
+
+        <article class="panel type-panel">
+          <div class="panel-head"><div><span class="eyebrow">Service category</span><h3>Median delay by request type</h3></div></div>
+          <div class="bars" id="type-bars"></div>
+        </article>
+
+        <article class="panel distribution-panel">
+          <div class="panel-head"><div><span class="eyebrow">Outcome distribution</span><h3>How long requests remain open</h3></div></div>
+          <div class="canvas-wrap"><canvas id="histogram" aria-label="Histogram of resolution times"></canvas></div>
+          <p class="caption">The long right tail is capped at 30 days for modeling so extreme cases do not dominate the fit.</p>
+        </article>
+
+        <article class="panel model-panel" id="model">
+          <div class="panel-head"><div><span class="eyebrow">Explainable baseline</span><h3>What changes the prediction?</h3></div><span class="model-tag">Ridge · log target</span></div>
+          <div class="model-compare"><div><span>Model MAE</span><strong id="compare-model">--</strong></div><div><span>Median baseline</span><strong id="compare-baseline">--</strong></div></div>
+          <div class="effects" id="effects"></div>
+          <p class="caption">Effects are associations, not causal claims. Positive values increase predicted time relative to the reference request.</p>
+        </article>
+      </section>
+
+      <section class="records" id="records">
+        <div class="section-head"><div><p class="eyebrow">Audit trail</p><h2>Longest observed resolutions</h2></div><p id="data-note">Preparing dataset...</p></div>
+        <div class="table-wrap"><table><thead><tr><th>Request type</th><th>Created</th><th>Area</th><th>Resolution</th></tr></thead><tbody id="records-body"></tbody></table></div>
+      </section>
+
+      <section class="methodology">
+        <div><p class="eyebrow">Methodology</p><h2>Designed to be challenged</h2></div>
+        <ol>
+          <li><strong>Collect</strong><span>Request type, timestamps, and approximate coordinates from Chicago's open 311 dataset.</span></li>
+          <li><strong>Prepare</strong><span>Remove invalid timestamps, cap outcomes at 720 hours, and reserve every fifth row for testing.</span></li>
+          <li><strong>Model</strong><span>Fit ridge regression to log resolution time using service type, hour, weekend, and seasonal features.</span></li>
+          <li><strong>Evaluate</strong><span>Compare mean absolute error against a median-only baseline on held-out records.</span></li>
+        </ol>
+      </section>
+    </main>
+
+    <footer><strong>CivicDelay</strong><span>Built as an open, reproducible portfolio study. Data attribution: City of Chicago.</span><a href="https://data.cityofchicago.org/" target="_blank" rel="noopener">Data portal</a></footer>
+    <script src="app.js"></script>
+  </body>
+</html>
